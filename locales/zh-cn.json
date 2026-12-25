@@ -36,8 +36,8 @@
       "minutes": "分钟",
       "seconds": "秒..",
       "shuffleSeat": "换座位",
-      "teleport_level_select": "Go To Level #%s",
-      "teleport_current_level_indication": "(You're Here)"
+      "teleport_level_select": "前往第 %s 层",
+      "teleport_current_level_indication": "(当前位置)"
    },
    "actions": {
       "push_vehicle": "按 [~g~SHIFT~w~] 和 [~g~E~w~] 推动车辆，直到松开 [~g~SHIFT~w~]",

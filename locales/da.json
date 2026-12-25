@@ -36,8 +36,8 @@
         "minutes": "Minutter",
         "seconds": "Sekunder..",
         "shuffleSeat": "Skift sæde",
-        "teleport_level_select": "Go To Level #%s",
-        "teleport_current_level_indication": "(You're Here)"
+        "teleport_level_select": "Gå til etage #%s",
+        "teleport_current_level_indication": "(Du er her)"
     },
     "actions": {
         "push_vehicle": "Tryk [~g~SHIFT~w~] og [~g~E~w~] for at skubbe køretøjet, indtil [~g~SHIFT~w~] slippes",
