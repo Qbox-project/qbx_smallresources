@@ -24,8 +24,16 @@ local vehicleClasses = {
     [21] = false
 }
 
+local function stopCruiseControl()
+    cruisedSpeed = 0
+    TriggerEvent('seatbelt:client:ToggleCruise')
+    exports.qbx_core:Notify(locale('error.cruise_control_disabled'), 'error')
+end
+
 local function TriggerCruiseControl()
-    if cruisedSpeed == 0 and cache.seat == -1 and not IsControlPressed(2, 72) and GetVehicleCurrentGear(cache.vehicle) > 0 then
+    if cruisedSpeed > 0 then return stopCruiseControl() end
+
+    if cache.seat == -1 and not IsControlPressed(2, 72) and GetVehicleCurrentGear(cache.vehicle) > 0 then
         cruisedSpeed = GetEntitySpeed(cache.vehicle)
 
         if cruisedSpeed > 0 then
@@ -35,34 +43,18 @@ local function TriggerCruiseControl()
 
             CreateThread(function()
                 while cruisedSpeed > 0 do
-                    Wait(0)
                     local speed = GetEntitySpeed(cache.vehicle)
                     local turningOrBraking = IsControlPressed(2, 76) or IsControlPressed(2, 63) or IsControlPressed(2, 64)
 
-                    if cache.seat ~= -1 or (not turningOrBraking and speed < (cruisedSpeed - 1.5)) then
-                        cruisedSpeed = 0
-                        TriggerEvent('seatbelt:client:ToggleCruise')
-                        exports.qbx_core:Notify(locale('error.cruise_control_disabled'), 'error')
-                        Wait(500)
-                        break
+                    if cache.seat ~= -1 or IsControlPressed(2, 72) or (not turningOrBraking and speed < (cruisedSpeed - 1.5)) then
+                        return stopCruiseControl()
                     end
 
                     if not turningOrBraking and IsVehicleOnAllWheels(cache.vehicle) and speed < cruisedSpeed then
                         SetVehicleForwardSpeed(cache.vehicle, cruisedSpeed)
                     end
 
-                    if IsControlJustPressed(1, 246) and cruisedSpeed == 0 then
-                        TriggerEvent('seatbelt:client:ToggleCruise')
-                        cruisedSpeed = GetEntitySpeed(cache.vehicle)
-                    end
-
-                    if (IsControlJustPressed(1, 246) or IsControlPressed(2, 72)) and cruisedSpeed > 0 then
-                        cruisedSpeed = 0
-                        TriggerEvent('seatbelt:client:ToggleCruise')
-                        exports.qbx_core:Notify(locale('error.cruise_control_disabled'), 'error')
-                        Wait(500)
-                        break
-                    end
+                    Wait(0)
                 end
             end)
         end
@@ -73,7 +65,7 @@ local keybindCruiseControl = lib.addKeybind({name = 'toggle_cruise_control', des
     onPressed = function(self)
         if cache.seat == -1 then
             local vehicleClass = GetVehicleClass(cache.vehicle)
-            if vehicleClasses[vehicleClass] then
+            if cruisedSpeed > 0 or vehicleClasses[vehicleClass] then
                 TriggerCruiseControl()
             else
                 exports.qbx_core:Notify(locale('error.cruise_control_unavailable'), 'error')
