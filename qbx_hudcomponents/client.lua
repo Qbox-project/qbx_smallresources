@@ -143,3 +143,11 @@ end
 ---@deprecated use GetDisplayAmmo instead
 exports('getDisplayAmmo', getDisplayAmmo)
 exports('GetDisplayAmmo', getDisplayAmmo)
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= cache.resource then return end
+
+    for i = 1, #disableHudComponents do
+        ResetHudComponentValues(disableHudComponents[i])
+    end
+end)
