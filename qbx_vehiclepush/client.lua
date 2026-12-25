@@ -201,6 +201,7 @@ lib.addKeybind({
         pressed.shift = false
         if self.vehicle then
             taskControlVehicle(self.vehicle)
+            self.vehicle = nil
         end
     end
 })
