@@ -25,21 +25,21 @@ local vehicleClasses = {
 }
 
 local function TriggerCruiseControl()
-    if cruisedSpeed == 0 and cache.seat == -1 and not IsControlPressed(2, 72) then
+    if cruisedSpeed == 0 and cache.seat == -1 and not IsControlPressed(2, 72) and GetVehicleCurrentGear(cache.vehicle) > 0 then
         cruisedSpeed = GetEntitySpeed(cache.vehicle)
 
-        if cruisedSpeed > 0 and GetVehicleCurrentGear(cache.vehicle) > 0 then
+        if cruisedSpeed > 0 then
 
             TriggerEvent('seatbelt:client:ToggleCruise')
             exports.qbx_core:Notify(locale('success.cruise_control_enabled'), 'success')
 
             CreateThread(function()
-                while cruisedSpeed > 0 and cache.vehicle do
+                while cruisedSpeed > 0 do
                     Wait(0)
                     local speed = GetEntitySpeed(cache.vehicle)
                     local turningOrBraking = IsControlPressed(2, 76) or IsControlPressed(2, 63) or IsControlPressed(2, 64)
 
-                    if not turningOrBraking and speed < (cruisedSpeed - 1.5) then
+                    if cache.seat ~= -1 or (not turningOrBraking and speed < (cruisedSpeed - 1.5)) then
                         cruisedSpeed = 0
                         TriggerEvent('seatbelt:client:ToggleCruise')
                         exports.qbx_core:Notify(locale('error.cruise_control_disabled'), 'error')
