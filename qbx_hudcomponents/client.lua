@@ -41,7 +41,7 @@ local function addDisableHudComponents(hudComponents)
     elseif hudComponentsType == 'table' and table.type(hudComponents) == 'array' then
         for i = 1, #hudComponents do
             disableHudComponents[#disableHudComponents+1] = hudComponents[i]
-            SetHudComponentSize(hudComponents,0.0,0.0)
+            SetHudComponentSize(hudComponents[i],0.0,0.0)
         end
     end
 end
@@ -56,17 +56,15 @@ local function removeDisableHudComponents(hudComponents)
         for i = 1, #disableHudComponents do
             if disableHudComponents[i] == hudComponents then
                 table.remove(disableHudComponents, i)
-                ResetHudComponentValues(i)
+                if not lib.table.contains(disableHudComponents, hudComponents) then
+                    ResetHudComponentValues(hudComponents)
+                end
                 break
             end
         end
     elseif hudComponentsType == 'table' and table.type(hudComponents) == 'array' then
-        for i = 1, #disableHudComponents do
-            for i2 = 1, #hudComponents do
-                if disableHudComponents[i] == hudComponents[i2] then
-                    ResetHudComponentValues(i)
-                end
-            end
+        for i = 1, #hudComponents do
+            removeDisableHudComponents(hudComponents[i])
         end
     end
 end
