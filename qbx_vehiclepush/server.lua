@@ -26,7 +26,11 @@ RegisterNetEvent('qbx_vehiclepush:server:push', function(data)
     if data.direction ~= nil and data.direction ~= 'left' and data.direction ~= 'right' and data.direction ~= 'front' and data.direction ~= 'back' then return end
 
     local push = pushes[source]
-    if data.direction == nil then pushes[source] = nil end
+    if data.direction == nil then
+        pushes[source] = nil
+        -- A client that was moved far away no longer knows the vehicle
+        if push and DoesEntityExist(push.vehicle) then return stopPush(push.vehicle) end
+    end
 
     local vehicle = NetworkGetEntityFromNetworkId(data.netId)
     if not DoesEntityExist(vehicle) or GetEntityType(vehicle) ~= 2 then return end
