@@ -85,7 +85,8 @@ end
 ---@param vehicle number
 ---@param direction Direction
 local function taskControlVehicle(vehicle, direction)
-    if NetworkGetEntityOwner(vehicle) == cache.playerId and not Entity(vehicle).state.pushVehicle then
+    -- The server may still send a direction from before, so it always hears of the end
+    if direction and NetworkGetEntityOwner(vehicle) == cache.playerId and not Entity(vehicle).state.pushVehicle then
         vehicleControl(vehicle, direction)
     else
         TriggerServerEvent('qbx_vehiclepush:server:push', {
