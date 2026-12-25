@@ -2,18 +2,17 @@
 
 ```lua
 return {
-    status = true, -- enables this module
+    enabled = true, -- enables this module
     menu = {
-        status = true,  -- enables the menu /staticemitters
-        copyToClipboard = true, -- after teleporting to the emitter copy its pos to the clipboard
+        copyToClipboard = true, -- after teleporting to an emitter with /staticemitters (ace `admin`) copy its position to the clipboard
     },
     gameBuild = {
-        [3751] = { -- checks by gamebuild to avoid setting no existing content
+        [3751] = { -- only used on this game build or a newer one
             ['example'] = {
-                status = false, -- if true avoids setting any emitter in this group (if the emitters where already of setting this to true and restarting the script will not set them to true)
+                disable = false, -- true turns off every emitter in this group for all players
                 emitters = {
                     ['example_emitter_loc_1'] = {
-                        status = false, -- status for this specific emitter (restarting the script works here)
+                        disable = false, -- true turns off this emitter for all players
                         position = vec3(-2584.98, 1885.89, 163.01) -- pos to teleport for this specific emitter
                     },
                 }
@@ -22,3 +21,5 @@ return {
     }
 }
 ```
+
+Restart `qbx_smallresources` after changing the config.
