@@ -13,6 +13,9 @@ local pushingControl = {}
 ---@type table<number, boolean>
 local pushedFromFront = {}
 
+---@type table<number, true>
+local controlLoops = {}
+
 ---@param vehicle number
 ---@return boolean
 local function checkClass(vehicle)
@@ -35,7 +38,9 @@ local function vehicleControl(vehicle, value)
         pushedFromFront[vehicle] = value == 'front'
     end
 
-    if not pushingControl[vehicle] then -- initial loop for new owner
+    if not controlLoops[vehicle] then -- initial loop for new owner
+        controlLoops[vehicle] = true
+
         CreateThread(function()
             local ped = cache.ped
             local playerId = cache.playerId
@@ -56,6 +61,7 @@ local function vehicleControl(vehicle, value)
             end
 
             pushingControl[vehicle] = nil
+            controlLoops[vehicle] = nil
         end)
     end
 
@@ -141,7 +147,9 @@ local function pushVehicle()
                 newDirection = 'right'
             end
 
-            if owner ~= newOwner then -- a new owner needs front or back before left or right
+            local stoppedByOther = newOwner == cache.playerId and not pushingControl[vehicle] and not Entity(vehicle).state.pushVehicle
+
+            if owner ~= newOwner or stoppedByOther then -- a new owner needs front or back before left or right
                 owner = newOwner
                 newDirection = direction
                 wheelsDirection = nil
