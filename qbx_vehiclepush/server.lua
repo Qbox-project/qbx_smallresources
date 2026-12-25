@@ -7,7 +7,7 @@ RegisterNetEvent('qbx_vehiclepush:server:push', function(data)
 
     local ped = GetPlayerPed(source)
     if ped == 0 then return end
-    if #(GetEntityCoords(ped) - GetEntityCoords(vehicle)) > 5.0 then return end
+    if #(GetEntityCoords(ped) - GetEntityCoords(vehicle)) > 10.0 then return end
     -- Stopping must remain possible when a driver enters the vehicle.
     if data.direction == nil then
         Entity(vehicle).state:set('pushVehicle', nil, true)
