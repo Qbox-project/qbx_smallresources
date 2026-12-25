@@ -106,12 +106,8 @@ local function removeDisableControls(controls)
             end
         end
     elseif controlsType == 'table' and table.type(controls) == 'array' then
-        for i = 1, #disableControls do
-            for i2 = 1, #controls do
-                if disableControls[i] == controls[i2] then
-                    table.remove(disableControls, i)
-                end
-            end
+        for i = 1, #controls do
+            removeDisableControls(controls[i])
         end
     end
 end
