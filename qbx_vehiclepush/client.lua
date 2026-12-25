@@ -10,6 +10,9 @@ local pressed = {
 ---@type table<number, Direction>
 local pushingControl = {}
 
+---@type table<number, boolean>
+local pushedFromFront = {}
+
 ---@param vehicle number
 ---@return boolean
 local function checkClass(vehicle)
@@ -28,6 +31,10 @@ end
 ---@param vehicle number
 ---@param value Direction
 local function vehicleControl(vehicle, value)
+    if value == 'front' or value == 'back' then
+        pushedFromFront[vehicle] = value == 'front'
+    end
+
     if not pushingControl[vehicle] then -- initial loop for new owner
         CreateThread(function()
             local ped = cache.ped
@@ -41,7 +48,7 @@ local function vehicleControl(vehicle, value)
                     TaskVehicleTempAction(ped, vehicle, 10, 1)
                 end
 
-                SetVehicleForwardSpeed(vehicle, value == 'front' and -1.0 or 1.0)
+                SetVehicleForwardSpeed(vehicle, pushedFromFront[vehicle] and -1.0 or 1.0)
 
                 if HasEntityCollidedWithAnything(vehicle) then
                     SetVehicleOnGroundProperly(vehicle)
@@ -118,11 +125,11 @@ local function pushVehicle()
     lib.playAnim(ped, dict, 'pushcar_offcliff_m', 2.0, -8.0, -1, 35, 0, false, false, false)
 
     local direction = isInFront and 'front' or 'back'
+    local owner = NetworkGetEntityOwner(vehicle)
     taskControlVehicle(vehicle, direction)
 
     CreateThread(function()
         local wheelsDirection = direction
-        local owner = NetworkGetEntityOwner(vehicle)
         while pressed.shift and not cache.vehicle do
             local newDirection = direction
             local newOwner = NetworkGetEntityOwner(vehicle)
