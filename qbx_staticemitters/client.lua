@@ -8,6 +8,20 @@ lib.print.warn('Static emitters enabled ! config: qbx_smallresources/qbx_statice
 
 local emitterGroupsData = {}
 
+local function toggleDisabledEmitters(enabled)
+    for gameBuild, emitterGroups in pairs(config.gameBuild) do
+        if currentGameBuild >= gameBuild then
+            for _, emitterGroup in pairs(emitterGroups) do
+                for emitterName, emitter in pairs(emitterGroup.emitters) do
+                    if emitterGroup.disable or emitter.disable then
+                        setStaticEmitterEnabled(emitterName, enabled)
+                    end
+                end
+            end
+        end
+    end
+end
+
 local function registerMenus()
     local mainOptions = {}
     local submenus = {}
@@ -59,8 +73,6 @@ local function registerMenus()
                     local pos = emitterOptions.position
                     local posStr = ('%.2f, %.2f, %.2f'):format(pos.x, pos.y, pos.z)
 
-                    setStaticEmitterEnabled(emitterName, not emitterDisable)
-
                     submenuOptions[optionIndex] = {
                         label = emitterName,
                         description = ('%s | %s'):format(emitterDisable and 'DISABLED' or 'enabled', posStr),
@@ -106,6 +118,8 @@ end
 CreateThread(function()
     while not NetworkIsSessionStarted() do Wait(500) end
 
+    toggleDisabledEmitters(false)
+
     local isAllowed = lib.callback.await('qbx_staticemitters:server:IsPlayerAceAllowed', false)
 
     if isAllowed then
@@ -131,4 +145,9 @@ CreateThread(function()
             end)
         end, false)
     end
+end)
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= cache.resource then return end
+    toggleDisabledEmitters(true)
 end)
