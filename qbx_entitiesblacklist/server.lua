@@ -21,7 +21,7 @@ end)
 AddEventHandler('serverEntityCreated', function(handle)
     local entityModel = GetEntityModel(handle)
 
-    if config.blacklisted[entityModel] then
+    if config.blacklisted[entityModel] == true then
         DeleteEntity(handle)
     end
 end)
