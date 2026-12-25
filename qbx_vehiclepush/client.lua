@@ -7,8 +7,8 @@ local pressed = {
     shift = false
 }
 
----@type Direction
-local pushingControl = nil
+---@type table<number, Direction>
+local pushingControl = {}
 
 ---@param vehicle number
 ---@return boolean
@@ -28,16 +28,16 @@ end
 ---@param vehicle number
 ---@param value Direction
 local function vehicleControl(vehicle, value)
-    if not pushingControl then -- initial loop for new owner
+    if not pushingControl[vehicle] then -- initial loop for new owner
         CreateThread(function()
             local ped = cache.ped
             local playerId = cache.playerId
 
-            while DoesEntityExist(vehicle) and pushingControl and NetworkGetEntityOwner(vehicle) == playerId do
+            while DoesEntityExist(vehicle) and pushingControl[vehicle] and NetworkGetEntityOwner(vehicle) == playerId do
                 Wait(0)
-                if pushingControl == 'left' then
+                if pushingControl[vehicle] == 'left' then
                     TaskVehicleTempAction(ped, vehicle, 11, 1)
-                elseif pushingControl == 'right' then
+                elseif pushingControl[vehicle] == 'right' then
                     TaskVehicleTempAction(ped, vehicle, 10, 1)
                 end
 
@@ -48,11 +48,11 @@ local function vehicleControl(vehicle, value)
                 end
             end
 
-            pushingControl = nil
+            pushingControl[vehicle] = nil
         end)
     end
 
-    pushingControl = value
+    pushingControl[vehicle] = value
 end
 
 ---@param vehicle number
@@ -152,7 +152,7 @@ local function pushVehicle()
         FreezeEntityPosition(ped, false)
         taskControlVehicle(vehicle)
 
-        pushingControl = nil
+        pushingControl[vehicle] = nil
     end)
 
     return vehicle
@@ -165,7 +165,7 @@ AddStateBagChangeHandler('pushVehicle', nil, function(bagName, _, value)
     if NetworkGetEntityOwner(entity) ~= cache.playerId then return end
 
     if not value then
-        pushingControl = nil
+        pushingControl[entity] = nil
         return
     end
 
