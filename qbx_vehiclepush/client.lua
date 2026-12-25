@@ -29,13 +29,9 @@ end
 ---@param value Direction
 local function vehicleControl(vehicle, value)
     if not pushingControl then -- initial loop for new owner
-        local oldDirection = value -- save old front | back direction for new owner
-
         CreateThread(function()
             local ped = cache.ped
             local playerId = cache.playerId
-
-            pushingControl = value
 
             while DoesEntityExist(vehicle) and pushingControl and NetworkGetEntityOwner(vehicle) == playerId do
                 Wait(0)
@@ -52,12 +48,7 @@ local function vehicleControl(vehicle, value)
                 end
             end
 
-            if DoesEntityExist(vehicle) and NetworkGetEntityOwner(vehicle) ~= playerId and pushingControl then -- handle changing owner in the middle of pushing
-                TriggerServerEvent('qbx_vehiclepush:server:push', {
-                    direction = oldDirection,
-                    netId = VehToNet(vehicle)
-                })
-            end
+            pushingControl = nil
         end)
     end
 
@@ -87,7 +78,7 @@ end
 ---@param vehicle number
 ---@param direction Direction
 local function taskControlVehicle(vehicle, direction)
-    if NetworkGetEntityOwner(vehicle) == cache.playerId then
+    if NetworkGetEntityOwner(vehicle) == cache.playerId and not Entity(vehicle).state.pushVehicle then
         vehicleControl(vehicle, direction)
     else
         TriggerServerEvent('qbx_vehiclepush:server:push', {
@@ -131,13 +122,21 @@ local function pushVehicle()
 
     CreateThread(function()
         local wheelsDirection = direction
+        local owner = NetworkGetEntityOwner(vehicle)
         while pressed.shift and not cache.vehicle do
             local newDirection = direction
+            local newOwner = NetworkGetEntityOwner(vehicle)
 
             if IsDisabledControlPressed(0, 34) then
                 newDirection = 'left'
             elseif IsDisabledControlPressed(0, 9) then
                 newDirection = 'right'
+            end
+
+            if owner ~= newOwner then -- a new owner needs front or back before left or right
+                owner = newOwner
+                newDirection = direction
+                wheelsDirection = nil
             end
 
             if wheelsDirection ~= newDirection then

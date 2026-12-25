@@ -20,7 +20,10 @@ RegisterNetEvent('qbx_vehiclepush:server:push', function(data)
     if GetPedInVehicleSeat(vehicle, -1) ~= 0 then return end
 
     pushedVehicles[source] = vehicle
-    Entity(vehicle).state:set('pushVehicle', data.direction, true)
+    local state = Entity(vehicle).state
+    -- An unchanged value is not sent to the clients, but a new network owner needs it
+    if state.pushVehicle == data.direction then state:set('pushVehicle', nil, true) end
+    state:set('pushVehicle', data.direction, true)
 end)
 
 AddEventHandler('playerDropped', function()
