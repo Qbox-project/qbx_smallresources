@@ -36,8 +36,8 @@
       "minutes": "minutos",
       "seconds": "segundos",
       "shuffleSeat": "Cambiar de asiento",
-      "teleport_level_select": "Go To Level #%s",
-      "teleport_current_level_indication": "(You're Here)"
+      "teleport_level_select": "Ir al nivel #%s",
+      "teleport_current_level_indication": "(Estás aquí)"
    },
    "actions": {
       "push_vehicle": "Presiona [~g~SHIFT~w~] y [~g~E~w~] para empujar el vehículo hasta soltar [~g~SHIFT~w~]",
