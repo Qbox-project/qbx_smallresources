@@ -46,7 +46,7 @@ local function TriggerCruiseControl()
                     local speed = GetEntitySpeed(cache.vehicle)
                     local turningOrBraking = IsControlPressed(2, 76) or IsControlPressed(2, 63) or IsControlPressed(2, 64)
 
-                    if cache.seat ~= -1 or IsControlPressed(2, 72) or (not turningOrBraking and speed < (cruisedSpeed - 1.5)) then
+                    if IsControlPressed(2, 72) or (not turningOrBraking and speed < (cruisedSpeed - 1.5)) then
                         return stopCruiseControl()
                     end
 
@@ -60,6 +60,11 @@ local function TriggerCruiseControl()
         end
     end
 end
+
+-- The HUD turns its icon off when the driver gets out, a toggle after that would turn it on again
+lib.onCache('seat', function(seat)
+    if cruisedSpeed > 0 and seat ~= -1 then stopCruiseControl() end
+end)
 
 local keybindCruiseControl = lib.addKeybind({name = 'toggle_cruise_control', description = locale('actions.toggle_cruise_control'), defaultKey = 'Y',
     onPressed = function(self)
