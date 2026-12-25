@@ -1,3 +1,5 @@
+local pushedVehicles = {}
+
 RegisterNetEvent('qbx_vehiclepush:server:push', function(data)
     if type(data) ~= 'table' or math.type(data.netId) ~= 'integer' then return end
     if data.direction ~= nil and data.direction ~= 'left' and data.direction ~= 'right' and data.direction ~= 'front' and data.direction ~= 'back' then return end
@@ -10,11 +12,21 @@ RegisterNetEvent('qbx_vehiclepush:server:push', function(data)
     if #(GetEntityCoords(ped) - GetEntityCoords(vehicle)) > 10.0 then return end
     -- Stopping must remain possible when a driver enters the vehicle.
     if data.direction == nil then
+        pushedVehicles[source] = nil
         Entity(vehicle).state:set('pushVehicle', nil, true)
         return
     end
     if GetVehiclePedIsIn(ped, false) ~= 0 then return end
     if GetPedInVehicleSeat(vehicle, -1) ~= 0 then return end
 
+    pushedVehicles[source] = vehicle
     Entity(vehicle).state:set('pushVehicle', data.direction, true)
+end)
+
+AddEventHandler('playerDropped', function()
+    local vehicle = pushedVehicles[source]
+    pushedVehicles[source] = nil
+    if vehicle and DoesEntityExist(vehicle) then
+        Entity(vehicle).state:set('pushVehicle', nil, true)
+    end
 end)
