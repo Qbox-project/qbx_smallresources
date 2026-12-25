@@ -130,9 +130,9 @@ local function pushVehicle()
     taskControlVehicle(vehicle, direction)
 
     CreateThread(function()
-        local wheelsDirection = ''
+        local wheelsDirection = direction
         while pressed.shift and not cache.vehicle do
-            local newDirection = nil
+            local newDirection = direction
 
             if IsDisabledControlPressed(0, 34) then
                 newDirection = 'left'
@@ -140,7 +140,7 @@ local function pushVehicle()
                 newDirection = 'right'
             end
 
-            if newDirection and wheelsDirection ~= newDirection then
+            if wheelsDirection ~= newDirection then
                 wheelsDirection = newDirection
                 taskControlVehicle(vehicle, wheelsDirection)
             end
